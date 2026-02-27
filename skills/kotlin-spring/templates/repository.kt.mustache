@@ -1,0 +1,8 @@
+package com.example.{{entityPackage}}.repository
+
+import com.example.{{entityPackage}}.entity.{{entityName}}
+import org.springframework.data.jpa.repository.JpaRepository
+
+interface {{entityName}}Repository :
+    JpaRepository<{{entityName}}, String>,
+    {{entityName}}RepositoryCustom

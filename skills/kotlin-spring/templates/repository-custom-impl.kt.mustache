@@ -1,0 +1,29 @@
+package com.example.{{entityPackage}}.repository
+
+import com.example.{{entityPackage}}.entity.Q{{entityName}}.{{entityVar}}
+import com.example.{{entityPackage}}.entity.{{entityName}}
+import com.querydsl.jpa.impl.JPAQueryFactory
+import org.springframework.stereotype.Repository
+
+@Repository
+class {{entityName}}RepositoryCustomImpl(
+    private val queryFactory: JPAQueryFactory,
+) : {{entityName}}RepositoryCustom {
+
+    override fun findPageByCursor(
+        cursor: String?,
+        size: Int,
+        keyword: String?,
+    ): List<{{entityName}}> {
+        return queryFactory
+            .selectFrom({{entityVar}})
+            .where(
+                {{entityVar}}.deletedAt.isNull,
+                keyword?.let { {{entityVar}}.name.containsIgnoreCase(it) },
+                cursor?.let { {{entityVar}}.id.lt(it) },
+            )
+            .orderBy({{entityVar}}.createdAt.desc(), {{entityVar}}.id.desc())
+            .limit(size.toLong())
+            .fetch()
+    }
+}

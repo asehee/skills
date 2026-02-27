@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kotlin Spring Production"
+  short_description: "Enforce production-safe Kotlin + Spring API standards"
+  default_prompt: "Use this skill for Kotlin + Spring Boot API design/implementation/review with strict validation, transaction, JSend response, error-mapping, and pagination rules."

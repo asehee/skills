@@ -1,0 +1,57 @@
+import {
+  BadRequestException,
+  ConflictException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+
+// Return a safe payload. Do not leak raw Prisma metadata to clients.
+function sanitizeMeta(meta: Prisma.PrismaClientKnownRequestError['meta']) {
+  if (!meta) return undefined;
+
+  const safe: Record<string, unknown> = {};
+  if (typeof meta.target !== 'undefined') safe.target = meta.target;
+  if (typeof meta.modelName !== 'undefined') safe.modelName = meta.modelName;
+
+  return Object.keys(safe).length ? safe : undefined;
+}
+
+export function mapPrismaError(error: unknown): never {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    switch (error.code) {
+      case 'P2002':
+        throw new ConflictException({
+          status: 'fail',
+          data: {
+            errorCode: 'UNIQUE_VIOLATION',
+            details: sanitizeMeta(error.meta),
+          },
+        });
+      case 'P2025':
+        throw new NotFoundException({
+          status: 'fail',
+          data: { errorCode: 'NOT_FOUND' },
+        });
+      default:
+        throw new BadRequestException({
+          status: 'fail',
+          data: { errorCode: 'PRISMA_ERROR', prismaCode: error.code },
+        });
+    }
+  }
+
+  if (error instanceof Prisma.PrismaClientValidationError) {
+    throw new BadRequestException({
+      status: 'fail',
+      data: { errorCode: 'PRISMA_VALIDATION_ERROR' },
+    });
+  }
+
+  throw new InternalServerErrorException({
+    status: 'error',
+    message: 'Internal server error',
+    code: 5000,
+    data: { errorCode: 'INTERNAL_ERROR' },
+  });
+}

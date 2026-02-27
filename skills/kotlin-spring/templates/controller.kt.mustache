@@ -1,0 +1,28 @@
+package com.example.{{entityPackage}}
+
+import com.example.{{entityPackage}}.dto.Create{{entityName}}Request
+import com.example.{{entityPackage}}.dto.{{entityName}}QueryRequest
+import com.example.{{entityPackage}}.service.{{entityName}}Service
+import com.example.common.response.JSendSuccess
+import jakarta.validation.Valid
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/{{routePath}}")
+class {{entityName}}Controller(
+    private val service: {{entityName}}Service,
+) {
+    @PostMapping
+    fun create(@Valid @RequestBody request: Create{{entityName}}Request): JSendSuccess<Any> {
+        return service.create(request)
+    }
+
+    @GetMapping
+    fun list(@Valid request: {{entityName}}QueryRequest): JSendSuccess<Map<String, Any>> {
+        return service.list(request)
+    }
+}

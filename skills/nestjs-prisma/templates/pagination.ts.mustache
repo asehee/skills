@@ -1,0 +1,43 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+
+export class CursorPaginationQueryDto {
+  @ApiPropertyOptional({ example: 'cku123abc', description: 'Cursor id from previous page' })
+  @IsOptional()
+  @IsString()
+  cursor?: string;
+
+  @ApiPropertyOptional({ example: 20, minimum: 1, maximum: 100, default: 20 })
+  @Transform(({ value }) => (value === undefined ? undefined : Number(value)))
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  take?: number;
+}
+
+export type CursorPageMeta = {
+  hasNext: boolean;
+  nextCursor: string | null;
+};
+
+export function toTake(value: number | undefined, defaultTake = 20, maxTake = 100): number {
+  if (value === undefined) return defaultTake;
+  return Math.min(Math.max(value, 1), maxTake);
+}
+
+type CursorItem = {
+  id: string;
+};
+
+export function toCursorMeta<T extends CursorItem>(rows: T[], take: number): CursorPageMeta {
+  const hasNext = rows.length > take;
+  const items = hasNext ? rows.slice(0, take) : rows;
+  const last = items.length ? items[items.length - 1] : null;
+
+  return {
+    hasNext,
+    nextCursor: hasNext && last ? last.id : null,
+  };
+}

@@ -1,0 +1,33 @@
+package com.example.common.pagination
+
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
+
+/** Keyset/cursor pagination defaults: size 20, max 100 */
+data class CursorPageQuery(
+    val cursor: String? = null,
+    @field:Min(1)
+    @field:Max(100)
+    val size: Int = 20,
+)
+
+data class CursorMeta(
+    val hasNext: Boolean,
+    val nextCursor: String?,
+)
+
+interface CursorItem {
+    val id: String
+}
+
+fun normalizeSize(size: Int?, defaultSize: Int = 20, maxSize: Int = 100): Int {
+    val safe = size ?: defaultSize
+    return safe.coerceIn(1, maxSize)
+}
+
+fun <T : CursorItem> toCursorMeta(rows: List<T>, size: Int): CursorMeta {
+    val hasNext = rows.size > size
+    val visible = if (hasNext) rows.take(size) else rows
+    val next = if (hasNext) visible.lastOrNull()?.id else null
+    return CursorMeta(hasNext = hasNext, nextCursor = next)
+}

@@ -1,0 +1,38 @@
+package com.example.{{entityPackage}}.service
+
+import com.example.{{entityPackage}}.dto.Create{{entityName}}Request
+import com.example.{{entityPackage}}.dto.{{entityName}}QueryRequest
+import com.example.{{entityPackage}}.repository.{{entityName}}Repository
+import com.example.common.pagination.normalizeSize
+import com.example.common.pagination.toCursorMeta
+import com.example.common.response.JSendSuccess
+import com.example.common.response.jsendSuccess
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+class {{entityName}}Service(
+    private val repository: {{entityName}}Repository,
+) {
+    @Transactional
+    fun create(request: Create{{entityName}}Request): JSendSuccess<Any> {
+        val saved = repository.save(request.toEntity())
+        return jsendSuccess(saved.toResponse())
+    }
+
+    @Transactional(readOnly = true)
+    fun list(request: {{entityName}}QueryRequest): JSendSuccess<Map<String, Any>> {
+        val size = normalizeSize(request.size)
+        val rows = repository.findPageByCursor(cursor = request.cursor, size = size + 1)
+
+        val meta = toCursorMeta(rows, size)
+        val items = if (meta.hasNext) rows.take(size) else rows
+
+        return jsendSuccess(
+            mapOf(
+                "items" to items.map { it.toResponse() },
+                "meta" to meta,
+            ),
+        )
+    }
+}

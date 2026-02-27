@@ -1,0 +1,22 @@
+package com.example.common.response
+
+sealed interface JSendResponse<out T>
+
+data class JSendSuccess<T>(
+    val status: String = "success",
+    val data: T,
+) : JSendResponse<T>
+
+data class JSendFail(
+    val status: String = "fail",
+    val data: Map<String, Any?>,
+) : JSendResponse<Nothing>
+
+data class JSendError(
+    val status: String = "error",
+    val message: String,
+    val code: Int? = null,
+    val data: Map<String, Any?>? = null,
+) : JSendResponse<Nothing>
+
+fun <T> jsendSuccess(data: T): JSendSuccess<T> = JSendSuccess(data = data)

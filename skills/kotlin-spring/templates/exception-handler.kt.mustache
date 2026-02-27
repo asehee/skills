@@ -1,0 +1,60 @@
+package com.example.common.error
+
+import com.example.common.response.JSendError
+import com.example.common.response.JSendFail
+import jakarta.persistence.EntityNotFoundException
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.validation.FieldError
+import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+
+@RestControllerAdvice
+class GlobalExceptionHandler {
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun handleValidation(e: MethodArgumentNotValidException): ResponseEntity<JSendFail> {
+        val fieldErrors = e.bindingResult.allErrors
+            .filterIsInstance<FieldError>()
+            .associate { it.field to (it.defaultMessage ?: "invalid") }
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+            JSendFail(
+                data = mapOf(
+                    "errorCode" to "VALIDATION_ERROR",
+                    "fields" to fieldErrors,
+                ),
+            ),
+        )
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException::class)
+    fun handleUniqueViolation(): ResponseEntity<JSendFail> {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+            JSendFail(
+                data = mapOf("errorCode" to "UNIQUE_VIOLATION"),
+            ),
+        )
+    }
+
+    @ExceptionHandler(EntityNotFoundException::class)
+    fun handleNotFound(): ResponseEntity<JSendFail> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+            JSendFail(
+                data = mapOf("errorCode" to "NOT_FOUND"),
+            ),
+        )
+    }
+
+    @ExceptionHandler(Exception::class)
+    fun handleUnexpected(): ResponseEntity<JSendError> {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+            JSendError(
+                message = "Internal server error",
+                code = 5000,
+                data = mapOf("errorCode" to "INTERNAL_ERROR"),
+            ),
+        )
+    }
+}

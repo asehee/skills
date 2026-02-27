@@ -1,0 +1,19 @@
+package com.example.{{entityPackage}}.dto
+
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
+
+@Schema(description = "Create {{entityName}} request")
+data class Create{{entityName}}Request(
+    @field:Email
+    @field:NotBlank
+    @Schema(example = "user@example.com")
+    val email: String,
+
+    @field:NotBlank
+    @field:Size(max = 100)
+    @Schema(example = "Alice")
+    val name: String,
+)

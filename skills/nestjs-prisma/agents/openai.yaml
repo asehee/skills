@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestJS Prisma Production"
+  short_description: "Enforce production-safe NestJS + Prisma API standards"
+  default_prompt: "Use this skill for NestJS + Prisma API design/implementation/review with strict DTO, Prisma safety, pagination, and error-mapping rules."

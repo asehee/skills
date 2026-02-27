@@ -1,0 +1,11 @@
+package com.example.{{entityPackage}}.repository
+
+import com.example.{{entityPackage}}.entity.{{entityName}}
+
+interface {{entityName}}RepositoryCustom {
+    fun findPageByCursor(
+        cursor: String?,
+        size: Int,
+        keyword: String? = null,
+    ): List<{{entityName}}>
+}

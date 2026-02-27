@@ -1,0 +1,11 @@
+package com.example.{{entityPackage}}.dto
+
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+
+@Schema(description = "Update {{entityName}} request")
+data class Update{{entityName}}Request(
+    @field:Size(max = 100)
+    @Schema(example = "Alice")
+    val name: String? = null,
+)

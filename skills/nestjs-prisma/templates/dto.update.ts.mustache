@@ -1,0 +1,10 @@
+import { PartialType } from '@nestjs/swagger';
+import { Create{{entityName}}Dto } from './create-{{entityFile}}.dto';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
+
+export class Update{{entityName}}Dto extends PartialType(Create{{entityName}}Dto) {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  name?: string;
+}

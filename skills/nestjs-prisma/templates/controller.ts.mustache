@@ -1,0 +1,26 @@
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { {{entityName}}Service } from './{{entityFile}}.service';
+import { Create{{entityName}}Dto } from './dto/create-{{entityFile}}.dto';
+import { {{entityName}}QueryDto } from './dto/{{entityFile}}-query.dto';
+import { {{entityName}}ListResponseDto, {{entityName}}ResponseDto } from './dto/{{entityFile}}-response.dto';
+
+@ApiTags('{{entityName}}')
+@Controller('{{routePath}}')
+export class {{entityName}}Controller {
+  constructor(private readonly service: {{entityName}}Service) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create {{entityName}}' })
+  @ApiOkResponse({ type: {{entityName}}ResponseDto })
+  create(@Body() dto: Create{{entityName}}Dto) {
+    return this.service.create(dto);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'List {{entityName}} with cursor pagination' })
+  @ApiOkResponse({ type: {{entityName}}ListResponseDto })
+  list(@Query() query: {{entityName}}QueryDto) {
+    return this.service.list(query);
+  }
+}
